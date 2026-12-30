@@ -39,6 +39,10 @@ import {
   getProductLink,
   renderCartItemPromotions,
 } from '../../scripts/commerce.js';
+import createFreeShippingMessage, {
+  FREE_SHIPPING_THRESHOLD,
+  getSubtotal,
+} from './free-shipping.js';
 
 export default async function decorate(block) {
   // Configuration
@@ -58,6 +62,15 @@ export default async function decorate(block) {
   const placeholders = await fetchPlaceholders();
 
   const _cart = Cart.getCartDataFromCache();
+
+  // Free shipping applies when the subtotal is above the threshold
+  let latestCart = _cart;
+  const subtotalOf = (c) => getSubtotal(c) ?? 0;
+  let freeShippingApplies = subtotalOf(_cart) > FREE_SHIPPING_THRESHOLD;
+  events.on('cart/data', (cartData) => {
+    latestCart = cartData;
+    freeShippingApplies = subtotalOf(cartData) > FREE_SHIPPING_THRESHOLD;
+  }, { eager: true });
 
   // Modal state
   let currentModal = null;
@@ -188,6 +201,9 @@ export default async function decorate(block) {
       enableRemoveItem: enableRemoveItem === 'true',
       undo: undo === 'true',
       slots: {
+        Heading: (ctx) => {
+          ctx.appendChild(createFreeShippingMessage());
+        },
         Thumbnail: (ctx) => {
           const { item, defaultImageProps } = ctx;
           const anchorWrapper = document.createElement('a');
@@ -265,12 +281,45 @@ export default async function decorate(block) {
     // Order Summary
     provider.render(OrderSummary, {
       routeCheckout: checkoutURL ? () => rootLink(checkoutURL) : undefined,
+      updateLineItems: (lineItems) => {
+        if (!freeShippingApplies) return lineItems;
+        // The cart payload has no shipping field, so derive it from the cart totals
+        const gift = latestCart?.totalGiftOptions;
+        const giftExtras = (gift?.giftWrappingForItems?.value ?? 0)
+          + (gift?.giftWrappingForOrder?.value ?? 0)
+          + (gift?.printedCard?.value ?? 0);
+        const base = (latestCart?.subtotal?.includingDiscountOnly?.value ?? NaN)
+          + (latestCart?.totalTax?.value ?? 0) + giftExtras;
+        const cartShipping = Math.max((latestCart?.total?.includingTax?.value ?? NaN) - base, 0);
+        const shippingAmount = Number.isNaN(cartShipping) ? 0 : cartShipping;
+        return lineItems
+          .filter((item) => item.key !== 'shippingContent')
+          .map((item) => {
+            const price = item.content?.props?.price;
+            const isTotal = ['total-content', 'total-without-tax']
+              .includes(item.content?.props?.testId);
+            if (!isTotal || typeof price?.props?.amount !== 'number') return item;
+            const amount = Math.max(price.props.amount - shippingAmount, 0);
+            return {
+              ...item,
+              content: h(item.content.type, {
+                ...item.content.props,
+                price: h(price.type, { ...price.props, amount }),
+              }),
+            };
+          });
+      },
       slots: {
         EstimateShipping: async (ctx) => {
           if (enableEstimateShipping === 'true') {
             const wrapper = document.createElement('div');
             await provider.render(EstimateShipping, {})(wrapper);
             ctx.replaceWith(wrapper);
+
+            // No estimated shipping once the subtotal exceeds the free-shipping threshold
+            events.on('cart/data', (cartData) => {
+              wrapper.hidden = subtotalOf(cartData) > FREE_SHIPPING_THRESHOLD;
+            }, { eager: true });
           }
         },
         Coupons: (ctx) => {

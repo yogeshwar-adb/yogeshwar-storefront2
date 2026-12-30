@@ -127,3 +127,17 @@
   overflow: hidden;
   white-space: nowrap;
 }
+
+/* Hover magnifier */
+.product-details .pdp-carousel__slide {
+  overflow: hidden;
+}
+
+.product-details .pdp-carousel__slide.is-magnifying {
+  cursor: zoom-in;
+}
+
+.product-details .pdp-carousel__slide.is-magnifying img {
+  transition: transform-origin 0.05s linear;
+  will-change: transform;
+}

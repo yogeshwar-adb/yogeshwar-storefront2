@@ -125,6 +125,35 @@ export default async function decorate(block) {
 
   block.replaceChildren(fragment);
 
+  // Hover magnifier: zoom the main gallery image around the cursor (fine pointers only)
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const ZOOM = 2.5;
+    const resetZoom = (slide) => {
+      slide.classList.remove('is-magnifying');
+      const img = slide.querySelector('img');
+      if (img) {
+        img.style.transform = '';
+        img.style.transformOrigin = '';
+      }
+    };
+    $gallery.addEventListener('mousemove', (e) => {
+      const slide = e.target.closest?.('.pdp-carousel__slide');
+      if (!slide) return;
+      const img = slide.querySelector('img');
+      if (!img) return;
+      const rect = slide.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      slide.classList.add('is-magnifying');
+      img.style.transformOrigin = `${x}% ${y}%`;
+      img.style.transform = `scale(${ZOOM})`;
+    });
+    $gallery.addEventListener('mouseout', (e) => {
+      const slide = e.target.closest?.('.pdp-carousel__slide');
+      if (slide && !slide.contains(e.relatedTarget)) resetZoom(slide);
+    });
+  }
+
   const gallerySlots = {
     CarouselThumbnail: (ctx) => {
       if (ctx.mediaType === 'image') {

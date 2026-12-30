@@ -4,6 +4,7 @@ import { getCookie } from '@dropins/tools/lib.js';
 
 import { tryRenderAemAssetsImage } from '@dropins/tools/lib/aem/assets.js';
 import { getMetadata } from '../../scripts/aem.js';
+import { getTheme, setTheme } from '../../scripts/theme.js';
 import { loadFragment } from '../fragment/fragment.js';
 import {
   fetchPlaceholders,
@@ -244,6 +245,22 @@ export default async function decorate(block) {
    `);
 
   navTools.append(wishlist);
+
+  /** Theme toggle */
+  const themeToggle = document.createElement('button');
+  themeToggle.type = 'button';
+  themeToggle.className = 'nav-theme-button';
+  const syncThemeToggle = () => {
+    const dark = getTheme() === 'dark';
+    themeToggle.setAttribute('aria-pressed', String(dark));
+    themeToggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  };
+  syncThemeToggle();
+  themeToggle.addEventListener('click', () => {
+    setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+    syncThemeToggle();
+  });
+  navTools.append(themeToggle);
 
   const wishlistButton = navTools.querySelector('.nav-wishlist-button');
 

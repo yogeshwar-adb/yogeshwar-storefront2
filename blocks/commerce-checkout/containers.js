@@ -43,6 +43,8 @@ import { PaymentMethodCode } from '@dropins/storefront-payment-services/api.js';
 import CreditCard from '@dropins/storefront-payment-services/containers/CreditCard.js';
 import { render as PaymentServices } from '@dropins/storefront-payment-services/render.js';
 
+import { createFreeShipping } from '../../scripts/free-shipping.js';
+
 // Tools
 import {
   Header,
@@ -464,6 +466,7 @@ export const renderCartGiftOptions = (ctx) => {
 export const renderOrderSummary = async (container) => renderContainer(
   CONTAINERS.ORDER_SUMMARY,
   async () => CartProvider.render(OrderSummary, {
+    updateLineItems: createFreeShipping(cartApi.getCartDataFromCache()).updateLineItems,
     slots: {
       EstimateShipping: renderEstimateShipping,
       Coupons: renderCartCoupons,

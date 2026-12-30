@@ -130,6 +130,33 @@
   --nav-height: 6.4rem;
 }
 
+/* Dark theme: invert the neutral/brand scales; toggled via html[data-theme] */
+html[data-theme="dark"],
+html[data-theme="dark"] .dropin-design {
+  color-scheme: dark;
+  --color-brand-300: #b8b8b8;
+  --color-brand-500: #d6d6d6;
+  --color-brand-600: #e8e8e8;
+  --color-brand-700: #fff;
+  --color-neutral-50: #121212;
+  --color-neutral-100: #1a1a1a;
+  --color-neutral-200: #242424;
+  --color-neutral-300: #333;
+  --color-neutral-400: #4a4a4a;
+  --color-neutral-500: #6b6b6b;
+  --color-neutral-600: #8f8f8f;
+  --color-neutral-700: #b8b8b8;
+  --color-neutral-800: #d6d6d6;
+  --color-neutral-900: #f5f5f5;
+  --color-positive-200: #1f2a1f;
+  --color-informational-200: #1e2036;
+  --color-warning-200: #33261a;
+  --color-alert-200: #3a1f1f;
+  --color-opacity-16: rgb(0 0 0 / 16%);
+  --color-opacity-24: rgb(0 0 0 / 24%);
+  --background-color: var(--color-neutral-50);
+}
+
 /* fallback font */
 @font-face {
   font-family: adobe-clean;

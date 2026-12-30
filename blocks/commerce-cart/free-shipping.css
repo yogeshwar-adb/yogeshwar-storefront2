@@ -1,0 +1,21 @@
+.commerce-cart .cart-free-shipping {
+  margin: var(--spacing-xsmall) 0 var(--spacing-small);
+  padding: var(--spacing-xsmall) var(--spacing-small);
+  background: var(--color-positive-200);
+  border: 1px solid var(--color-positive-500);
+  border-left-width: 4px;
+  border-radius: var(--shape-border-radius-1);
+  font: var(--type-body-2-strong-font);
+  color: var(--color-neutral-900);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+@media (width <= 480px) {
+  .commerce-cart .cart-free-shipping {
+    text-align: center;
+  }
+}
+
+.commerce-cart .cart-free-shipping[hidden] {
+  display: none;
+}

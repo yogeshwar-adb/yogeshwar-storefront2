@@ -403,6 +403,42 @@ header nav .nav-tools button.nav-search-button {
   background-position: center;
 }
 
+header nav .nav-tools button.nav-theme-button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+}
+
+/* Half-filled circle icon; flips fill direction with the active theme */
+header nav .nav-tools button.nav-theme-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 2px solid var(--color-neutral-900);
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--color-neutral-900) 50%, transparent 50%);
+}
+
+html[data-theme="dark"] header nav .nav-tools button.nav-theme-button::before {
+  transform: scaleX(-1);
+}
+
+html[data-theme="dark"] header nav .nav-tools button.nav-cart-button,
+html[data-theme="dark"] header nav .nav-tools button.nav-wishlist-button,
+html[data-theme="dark"] header nav .nav-tools button.nav-search-button {
+  filter: invert(1);
+}
+
+html[data-theme="dark"] header nav .nav-tools button.nav-cart-button[data-count]::after {
+  filter: invert(1);
+}
+
 header .nav-search-panel {
   padding: var(--spacing-small);
   box-sizing: border-box;
